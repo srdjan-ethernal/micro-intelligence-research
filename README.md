@@ -2,6 +2,8 @@
 
 Three original narrated explainers, published at https://srdjan-ethernal.github.io/micro-intelligence-research/.
 
+The [Micro Reasoner v0.1 prototype](prototype/README.md) now contains the versioned knowledge store, bounded retrieval/controller, proof checker and disabled-by-default local model adapter for 0.5B and 1.5B profiles. Its CI runs software checks with fixed fixtures and mock responses only. No language-model experiment or training is executed. Prototype-only changes do not re-render the videos; changes to the media workflow itself require an explicit workflow dispatch unless a media source also changed.
+
 1. **Inside a frontier model:** components, roles, configurable application parts, quantization, pruning and distillation.
 2. **Beyond the standard recipe:** Mamba / Mamba-3, diffusion language models, Coconut, tiny recursion, Titans and V-JEPA.
 3. **How models are made:** data, pretraining, post-training, infrastructure, evaluations and an explicitly labelled 2027 outlook.

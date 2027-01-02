@@ -2,6 +2,12 @@ name: Render explainers and publish Pages
 on:
   push:
     branches: [main]
+    paths:
+      - 'lessons.py'
+      - 'render.py'
+      - 'site_builder.py'
+      - 'style.css'
+      - 'app.js'
   workflow_dispatch:
 permissions:
   contents: read

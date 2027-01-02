@@ -1,0 +1,15 @@
+{
+  "world_id": "warehouse-demo",
+  "version": 1,
+  "sources": [
+    {"id":"S1","title":"Manually authored fictional facts","text":"Neral is inside Veko. Veko is in Sava. These are invented names."},
+    {"id":"S2","title":"Reviewed toy domain rule","text":"An object inside a box in a room is located in that room."}
+  ],
+  "facts": [
+    {"id":"F1","atom":{"pred":"inside_box","args":["Neral","Veko"],"neg":false},"source_id":"S1"},
+    {"id":"F2","atom":{"pred":"box_in_room","args":["Veko","Sava"],"neg":false},"source_id":"S1"}
+  ],
+  "rules": [
+    {"id":"R1","body":[{"pred":"inside_box","args":["?item","?box"]},{"pred":"box_in_room","args":["?box","?room"]}],"head":{"pred":"located_in","args":["?item","?room"]},"source_id":"S2"}
+  ]
+}

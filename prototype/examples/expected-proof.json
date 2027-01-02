@@ -1,0 +1,7 @@
+{
+  "action":"answer",
+  "answer":"SUPPORTED",
+  "proof":[{"id":"P1","rule_id":"R1","premises":["F1","F2"],"claim":{"pred":"located_in","args":["Neral","Sava"],"neg":false}}],
+  "positive":"P1",
+  "negative":null
+}
