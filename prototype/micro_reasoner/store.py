@@ -58,6 +58,12 @@ class Snapshot:
 class Store:
     def __init__(self,path): self.path=Path(path)
 
+    def versions(self,world):
+        identifier(world)
+        with closing(sqlite3.connect(self.path.resolve().as_uri()+'?mode=ro',uri=True)) as db:
+            rows=db.execute('SELECT version,content_hash FROM snapshots WHERE world_id=? ORDER BY version',(world,)).fetchall()
+        return [dict(version=v,snapshot_hash=h) for v,h in rows]
+
     def import_world(self,data):
         world=identifier(data.get('world_id'));version=data.get('version')
         if type(version) is not int or version<1: raise ValidationError('Version must be a positive integer')

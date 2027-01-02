@@ -6,32 +6,59 @@ from .domain import Atom, ValidationError, BudgetExceeded, instantiate, unify, l
 class Support:
     ids: frozenset[str]
     depth: int
+    fact_id: str | None = None
+    rule_id: str | None = None
+    premises: tuple[Atom,...] = ()
 
 def closure(facts,rules,*,max_atoms=5000,max_work=200000):
     known={}
-    for f in sorted(facts,key=lambda x:x.id): known.setdefault(f.atom,Support(frozenset([f.id]),0))
+    for f in sorted(facts,key=lambda x:x.id): known.setdefault(f.atom,Support(frozenset([f.id]),0,fact_id=f.id))
+    if len(known)>max_atoms: raise BudgetExceeded('Initial facts exceed closure atom limit')
     work=0;changed=True
     while changed:
         changed=False; before=list(sorted(known.items()))
         for rule in sorted(rules,key=lambda r:r.id):
-            matches=[({},frozenset([rule.id]),0)]
+            matches=[({},frozenset([rule.id]),0,())]
             for pattern in rule.body:
                 next_matches=[]
-                for bindings,ids,depth in matches:
+                for bindings,ids,depth,premises in matches:
                     for atom,proof in before:
                         work+=1
                         if work>max_work: raise BudgetExceeded('Closure work limit reached; no definitive classification')
                         bound=unify(pattern,atom,bindings)
-                        if bound is not None: next_matches.append((bound,ids|proof.ids,max(depth,proof.depth)))
+                        if bound is not None: next_matches.append((bound,ids|proof.ids,max(depth,proof.depth),premises+(atom,)))
                 matches=next_matches
-            for bindings,ids,depth in matches:
+            for bindings,ids,depth,premises in matches:
                 head=instantiate(rule.head,bindings)
                 if head not in known:
                     if len(known)>=max_atoms: raise BudgetExceeded('Closure atom limit reached')
-                    known[head]=Support(ids,depth+1);changed=True
+                    known[head]=Support(ids,depth+1,rule_id=rule.id,premises=premises);changed=True
     return known
 
 def classify(known,claim): return label(claim in known,claim.opposite() in known)
+
+def certificate(known,claim,facts,rules,*,max_steps=32):
+    """Build a replayable symbolic certificate, explicitly not a model-generated proof."""
+    reserved={r.id for r in (*facts,*rules)};steps=[];references={}
+    def visit(atom,depth=0):
+        if depth>max_steps: raise BudgetExceeded('Proof trace exceeds depth limit')
+        if atom in references: return references[atom]
+        support=known[atom]
+        if support.fact_id:
+            references[atom]=support.fact_id;return support.fact_id
+        premises=[visit(p,depth+1) for p in support.premises]
+        if len(steps)>=max_steps: raise BudgetExceeded('Proof trace exceeds step limit')
+        index=len(steps)+1;sid=f'P{index}'
+        while sid in reserved: index+=1;sid=f'P{index}'
+        reserved.add(sid)
+        steps.append(dict(id=sid,rule_id=support.rule_id,premises=premises,claim=atom.json()))
+        references[atom]=sid
+        return sid
+    positive=visit(claim) if claim in known else None
+    negative=visit(claim.opposite()) if claim.opposite() in known else None
+    result=dict(action='answer',answer=classify(known,claim),proof=steps,positive=positive,negative=negative)
+    replay(result,facts,rules,claim,max_steps=max_steps)
+    return result
 
 def replay(proposal,facts,rules,claim,*,max_steps=32):
     if proposal.get('answer') not in {'SUPPORTED','REFUTED','UNKNOWN','CONFLICT'}:

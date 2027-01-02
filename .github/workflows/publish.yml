@@ -5,7 +5,6 @@ on:
     paths:
       - 'lessons.py'
       - 'render.py'
-      - 'site_builder.py'
       - 'style.css'
       - 'app.js'
   workflow_dispatch:

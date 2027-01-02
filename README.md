@@ -2,7 +2,7 @@
 
 Three original narrated explainers, published at https://srdjan-ethernal.github.io/micro-intelligence-research/.
 
-The [Micro Reasoner v0.1 prototype](prototype/README.md) now contains the versioned knowledge store, bounded retrieval/controller, proof checker and disabled-by-default local model adapter for 0.5B and 1.5B profiles. Its CI runs software checks with fixed fixtures and mock responses only. No language-model experiment or training is executed. Prototype-only changes do not re-render the videos; changes to the media workflow itself require an explicit workflow dispatch unless a media source also changed.
+The [Micro Reasoner v0.2 prototype](prototype/README.md) contains the versioned knowledge store, bounded controller, proof traces, variable queries, filters, distinct counts, version comparison, and an optional local web workbench. [Try the public symbolic workbench](https://srdjan-ethernal.github.io/micro-intelligence-research/workbench/): it queries three reviewed fictional snapshots whose symbolic closure was materialized by Python. No neural model is loaded there. The disabled-by-default local model adapter has 0.5B and 1.5B profiles; no language-model experiment or training is executed. Prototype changes publish the workbench by reusing the retained video/site artifact, without regenerating narration. After that artifact expires, explicitly dispatch the media workflow once to refresh it. Full media builds also include the current workbench.
 
 1. **Inside a frontier model:** components, roles, configurable application parts, quantization, pruning and distillation.
 2. **Beyond the standard recipe:** Mamba / Mamba-3, diffusion language models, Coconut, tiny recursion, Titans and V-JEPA.

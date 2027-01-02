@@ -43,5 +43,15 @@ def build_site():
     for name in ('style.css','app.js'):
         (OUT/name).write_text((ROOT/name).read_text(encoding='utf-8'),encoding='utf-8')
     (OUT/'.nojekyll').touch()
+    # The workbench exports reviewed symbolic fixtures only. No language model is run.
+    import tempfile, shutil
+    from prototype.micro_reasoner.exporter import export_fixture_demo
+    with tempfile.TemporaryDirectory() as temp:
+        destination=Path(temp)/'workbench'
+        export_fixture_demo(destination)
+        shutil.copytree(destination,OUT/'workbench',dirs_exist_ok=True)
+    page=(OUT/'index.html').read_text(encoding='utf-8')
+    page=page.replace(f'<a href="{REPO}">GitHub ↗</a>',f'<a href="workbench/">Workbench ↗</a><a href="{REPO}">GitHub ↗</a>',1)
+    (OUT/'index.html').write_text(page,encoding='utf-8')
 
 if __name__=='__main__': build_site()

@@ -1,0 +1,79 @@
+name: Publish symbolic workbench (no models)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/**'
+      - 'site_builder.py'
+      - '.github/workflows/publish-workbench.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: research-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check software and portable-viewer parity without model inference
+        working-directory: prototype
+        run: python -m unittest discover -s tests -v
+      - name: Locate retained narration and site artifact
+        id: media
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runs = await github.rest.actions.listWorkflowRuns({owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'publish.yml', status: 'success', per_page: 10});
+            for (const run of runs.data.workflow_runs) {
+              const artifacts = await github.rest.actions.listWorkflowRunArtifacts({owner: context.repo.owner, repo: context.repo.repo, run_id: run.id});
+              if (artifacts.data.artifacts.some(a => a.name === 'research-videos-and-site' && !a.expired)) {
+                core.setOutput('run_id', String(run.id)); return;
+              }
+            }
+            core.setFailed('No retained media artifact. Dispatch publish.yml once to refresh original narrated media; this workflow never regenerates or trains models.');
+      - uses: actions/download-artifact@v4
+        with:
+          name: research-videos-and-site
+          path: dist
+          run-id: ${{ steps.media.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Export reviewed fictional symbolic snapshots
+        working-directory: prototype
+        run: python -m micro_reasoner.exporter --destination ../workbench-build
+      - name: Add workbench while retaining the three narrated films
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          shutil.copytree('workbench-build','dist/workbench',dirs_exist_ok=True)
+          p=Path('dist/index.html')
+          text=p.read_text(encoding='utf-8')
+          if 'href="workbench/"' not in text:
+              anchor='<a href="https://github.com/srdjan-ethernal/micro-intelligence-research">GitHub ↗</a>'
+              if anchor not in text: raise RuntimeError('Expected navigation anchor not found')
+              text=text.replace(anchor,'<a href="workbench/">Workbench ↗</a>'+anchor,1)
+          p.write_text(text,encoding='utf-8')
+          assert len(list(Path('dist/media').glob('*.mp4')))==3
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Publish website and workbench
+        id: deployment
+        uses: actions/deploy-pages@v4
