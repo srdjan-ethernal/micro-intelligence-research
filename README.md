@@ -8,7 +8,7 @@ The [Micro Reasoner v0.2 prototype](prototype/README.md) contains the versioned 
 2. **Beyond the standard recipe:** Mamba / Mamba-3, diffusion language models, Coconut, tiny recursion, Titans and V-JEPA.
 3. **How models are made:** data, pretraining, post-training, infrastructure, evaluations and an explicitly labelled 2027 outlook.
 
-English narration uses the user-requested **Kokoro `af_heart`** voice. Each video includes separate Serbian and English WebVTT subtitles, downloadable scripts, chapter navigation, original diagrams and primary paper references. No music is included.
+English narration uses the user-requested **Kokoro `af_heart`** voice. Each video includes separate English WebVTT captions, downloadable scripts, chapter navigation, original diagrams and primary paper references. No music is included.
 
 This repository performs **no model training**. GitHub Actions runs inference with an existing Kokoro speech model and renders H.264/AAC videos with FFmpeg. It does not run the proposed 0.5B / 1.5B language-model experiment. No new benchmark results are claimed.
 

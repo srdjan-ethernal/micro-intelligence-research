@@ -22,4 +22,4 @@ def parse_question(text,snapshot,location_predicate='located_in'):
     if not match: match=re.fullmatch(r'da\s+li\s+se\s+(.+?)\s+nalazi\s+u\s+(.+)',text,re.IGNORECASE)
     if match:
         return dict(operation='explain',pattern=dict(pred=location_predicate,args=[resolve(match[1]),resolve(match[2])],neg=False))
-    raise ValidationError('Unsupported question. Use "Where is Neral?", "Gde se nalazi Neral?", or "Is Neral located in Sava?". Structured queries support other predicates.')
+    raise ValidationError('Unsupported question. Use "Where is Neral?" or "Is Neral located in Sava?". Structured queries support other predicates.')

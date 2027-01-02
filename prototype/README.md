@@ -2,7 +2,7 @@
 
 [Open the public symbolic workbench](https://srdjan-ethernal.github.io/micro-intelligence-research/workbench/).
 
-New in v0.2: variable queries, equality/inequality filters, distinct counts, replayable derivation traces, version comparison, restricted Serbian/English location questions, JSON export, and a read-only local web workbench. The public demo contains three manually authored fictional snapshots. Its complete bounded symbolic closure and proof certificates are materialized by the Python backend, then queried in the browser; **no AI model runs in the public demo**. This is not a benchmark or a simulation of neural-model answers.
+New in v0.2: variable queries, equality/inequality filters, distinct counts, replayable derivation traces, version comparison, restricted English location questions, JSON export, and a read-only local web workbench. The public demo contains three manually authored fictional snapshots. Its complete bounded symbolic closure and proof certificates are materialized by the Python backend, then queried in the browser; **no AI model runs in the public demo**. This is not a benchmark or a simulation of neural-model answers.
 
 A working software scaffold for the proposed 0.5B / 1.5B external-knowledge architecture. It includes a versioned SQLite store, bounded exact-term retrieval, request controller, signed Horn-rule proof checker, and an opt-in adapter for an already-running local llama.cpp server.
 
@@ -21,7 +21,7 @@ A working software scaffold for the proposed 0.5B / 1.5B external-knowledge arch
 
 ## Boundaries
 
-The neural-controller path remains a **structured-claim prototype**, not an open-domain document assistant. Its query must already be an exact ground atom; accompanying natural-language text is not automatically translated there. The separate symbolic workbench accepts a small explicit question grammar: `Where is Neral?`, `Gde se nalazi Neral?`, `Is Neral located in Sava?`, and `Da li se Neral nalazi u Sava?`. It maps only these templates to `located_in` queries and matches canonical entity names case-insensitively. Unknown or ambiguous entities and unsupported language are rejected. General alias resolution, document extraction, vector retrieval and learned memory updates are absent.
+The neural-controller path remains a **structured-claim prototype**, not an open-domain document assistant. Its query must already be an exact ground atom; accompanying natural-language text is not automatically translated there. The separate symbolic workbench accepts a small explicit English question grammar: `Where is Neral?` and `Is Neral located in Sava?`. It maps only these templates to `located_in` queries and matches canonical entity names case-insensitively. Unknown or ambiguous entities and unsupported language are rejected. General alias resolution, document extraction, vector retrieval and learned memory updates are absent.
 
 The imported scope is capped at 1000 facts and 64 rules per immutable version. Complete symbolic verification additionally has a 5000-atom / 200000-match-work ceiling. Exceeding a bound produces an unverified result or error, never a definitive `UNKNOWN` classification. The configured local server must enforce the same context limit; client token counting includes a small admission reserve and server-reported usage is checked after generation.
 
@@ -48,7 +48,7 @@ Use a fresh database for the three reviewed demo versions:
 python -m micro_reasoner import-world --db work/workbench.sqlite --file examples/world-v1.json
 python -m micro_reasoner import-world --db work/workbench.sqlite --file examples/world-v2.json
 python -m micro_reasoner import-world --db work/workbench.sqlite --file examples/world-v3.json
-python -m micro_reasoner question --db work/workbench.sqlite --world warehouse-demo --version 1 --as-of 2027-01-02T00:00:00Z --text "Gde se nalazi Neral?"
+python -m micro_reasoner question --db work/workbench.sqlite --world warehouse-demo --version 1 --as-of 2027-01-02T00:00:00Z --text "Where is Neral?"
 python -m micro_reasoner query --db work/workbench.sqlite --world warehouse-demo --version 1 --as-of 2027-01-02T00:00:00Z --query-file examples/find-locations.json
 python -m micro_reasoner query --db work/workbench.sqlite --world warehouse-demo --version 3 --as-of 2027-01-02T00:00:00Z --query-file examples/count-items.json
 python -m micro_reasoner compare --db work/workbench.sqlite --world warehouse-demo --from-version 1 --to-version 2 --as-of 2027-01-02T00:00:00Z
@@ -124,7 +124,7 @@ Before actual execution, freeze checkpoint hashes/quantization, runtime version,
 
 ## Sources
 
-- Architecture plan was delivered separately as `Mikro_Model_Arhitektura_Plan.pdf`.
+- Architecture plan was delivered separately as `Micro_Model_Architecture_Plan_EN.pdf`.
 - https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
 - https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
 - https://arxiv.org/abs/2005.11401

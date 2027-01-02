@@ -31,7 +31,7 @@ def export_workbench(store,world,as_of,destination):
         shutil.copyfile(ASSETS/name,destination/name)
     page=(ASSETS/'index.html').read_text(encoding='utf-8')
     page=page.replace('href="/"','href="./"').replace('href="/style.css"','href="style.css"').replace('<script src="/app.js"></script>','<script src="demo-data.js"></script><script src="offline.js"></script><script src="app.js"></script>')
-    page=page.replace('<main>','<main><div class="panel"><strong>Javni demonstracioni snimci · bez AI modela</strong><p class="hint">Simboličko izvođenje i dokazi unapred su izračunati Python backendom za tri ručno napisana, izmišljena snimka. Browser pretražuje taj kompletan izvezeni opseg. Lokalni SQLite backend i izvorni kod dostupni su u repozitorijumu.</p><a href="https://github.com/srdjan-ethernal/micro-intelligence-research/tree/main/prototype">Kod i lokalni backend ↗</a></div>',1)
+    page=page.replace('<main>','<main><div class="panel"><strong>Public demonstration snapshots · no AI model</strong><p class="hint">Symbolic deductions and proof certificates are precomputed by the Python backend for three manually authored fictional snapshots. The browser queries that complete exported scope. The local SQLite backend and source code are available in the repository.</p><a href="https://github.com/srdjan-ethernal/micro-intelligence-research/tree/main/prototype">Source code and local backend ↗</a></div>',1)
     (destination/'index.html').write_text(page,encoding='utf-8')
     (destination/'demo-data.js').write_text('window.MICRO_REASONER_DEMO = '+raw.replace('<','\\u003c')+';\n',encoding='utf-8')
     return dict(exported=True,versions=len(versions),origin=data['origin'],model_called=False)

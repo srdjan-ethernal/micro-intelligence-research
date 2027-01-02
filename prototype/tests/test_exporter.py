@@ -19,7 +19,7 @@ class ExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp)/'workbench';receipt=export_fixture_demo(folder)
             self.assertFalse(receipt['model_called']);self.assertEqual(receipt['versions'],3)
-            self.assertIn('unapred', (folder/'index.html').read_text(encoding='utf-8'))
+            self.assertIn('precomputed', (folder/'index.html').read_text(encoding='utf-8'))
             self.assertTrue((folder/'demo-data.js').exists())
             with self.assertRaises(ValidationError): export_fixture_demo(folder)
 

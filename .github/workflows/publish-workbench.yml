@@ -52,23 +52,16 @@ jobs:
           path: dist
           run-id: ${{ steps.media.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Export reviewed fictional symbolic snapshots
-        working-directory: prototype
-        run: python -m micro_reasoner.exporter --destination ../workbench-build
-      - name: Add workbench while retaining the three narrated films
+      - name: Rebuild English-only pages while retaining the three narrated films
         run: |
+          python site_builder.py
           python - <<'PY'
           from pathlib import Path
-          import shutil
-          shutil.copytree('workbench-build','dist/workbench',dirs_exist_ok=True)
-          p=Path('dist/index.html')
-          text=p.read_text(encoding='utf-8')
-          if 'href="workbench/"' not in text:
-              anchor='<a href="https://github.com/srdjan-ethernal/micro-intelligence-research">GitHub ↗</a>'
-              if anchor not in text: raise RuntimeError('Expected navigation anchor not found')
-              text=text.replace(anchor,'<a href="workbench/">Workbench ↗</a>'+anchor,1)
-          p.write_text(text,encoding='utf-8')
+          text=Path('dist/index.html').read_text(encoding='utf-8')
           assert len(list(Path('dist/media').glob('*.mp4')))==3
+          assert text.count('<track ')==3
+          assert 'srclang="sr"' not in text and 'lang="sr"' not in text
+          assert 'href="workbench/"' in text
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
