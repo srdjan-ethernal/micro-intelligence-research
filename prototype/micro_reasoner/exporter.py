@@ -19,8 +19,9 @@ def export_workbench(store,world,as_of,destination):
     packed=[]
     for snapshot in snapshots:
         engine=QueryEngine(snapshot)
-        if len(engine.known)>200: raise ValidationError('Portable reviewed export is limited to 200 signed derived atoms per version')
-        explanations=[engine.execute(dict(operation='explain',pattern=atom.json())) for atom in sorted(engine.known)]
+        atoms=set(engine.known)|{atom.opposite() for atom in engine.known}
+        if len(atoms)>200: raise ValidationError('Portable reviewed export is limited to 200 signed atom classifications per version')
+        explanations=[engine.execute(dict(operation='explain',pattern=atom.json())) for atom in sorted(atoms)]
         packed.append(dict(snapshot=dict(world_id=world,version=snapshot.version,as_of=snapshot.as_of,snapshot_hash=snapshot.content_hash,facts=[f.json() for f in snapshot.facts],rules=[r.json() for r in snapshot.rules],sources=list(snapshot.sources),model_called=False),entries=explanations))
     data=dict(meta=dict(world_id=world,as_of=as_of,versions=versions,model_called=False,profiles=MODELS),worlds=packed,comparisons=[compare(a,b) for a in snapshots for b in snapshots],origin='materialized_symbolic_snapshots',notice='Reviewed fictional snapshots. Symbolic closure and proof certificates are materialized by Python; browser queries filter this complete exported scope. No neural model is run.')
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':'))
